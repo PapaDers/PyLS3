@@ -19,7 +19,6 @@ import platform
 import warnings
 
 
-
 class CustomFormatter(logging.Formatter):
     grey = "\x1b[1;30m"
     green = "\x1b[32m"
@@ -35,7 +34,7 @@ class CustomFormatter(logging.Formatter):
         logging.INFO: blue + format + reset,
         logging.WARNING: yellow + format + reset,
         logging.ERROR: red + format + reset,
-        logging.CRITICAL: bold_red + format + reset
+        logging.CRITICAL: bold_red + format + reset,
     }
 
     def format(self, record):
@@ -53,7 +52,7 @@ class CustomFormatterNoColor(logging.Formatter):
         logging.INFO: format,
         logging.WARNING: format,
         logging.ERROR: format,
-        logging.CRITICAL: format
+        logging.CRITICAL: format,
     }
 
     def format(self, record):
@@ -73,7 +72,7 @@ def norm_file_and_path(file: str):
     file_name = os.path.basename(file)
     dir_name = os.path.normpath((os.path.dirname(file)))
     # Append Script-Dir for non absoulut Paths
-    if re.search('^([A-Za-z]:)?\\\\', "\\\\"):
+    if re.search("^([A-Za-z]:)?\\\\", "\\\\"):
         script_dir = os.path.dirname(os.path.abspath(__file__))
         dir_name = os.path.join(script_dir, dir_name)
     file = os.path.join(dir_name, file_name)
@@ -110,10 +109,10 @@ def yaml_load(file: str) -> dict:
     :param file: yaml File name
     :return: dictionary
     """
-    yaml.add_constructor(u'!int', int_constructor, Loader=yaml.SafeLoader)
-    yaml.add_constructor(u'!float', float_constructor, Loader=yaml.SafeLoader)
-    yaml.add_constructor(u'!str', str_constructor, Loader=yaml.SafeLoader)
-    yaml.add_constructor(u'!None', none_constructor, Loader=yaml.SafeLoader)
+    yaml.add_constructor("!int", int_constructor, Loader=yaml.SafeLoader)
+    yaml.add_constructor("!float", float_constructor, Loader=yaml.SafeLoader)
+    yaml.add_constructor("!str", str_constructor, Loader=yaml.SafeLoader)
+    yaml.add_constructor("!None", none_constructor, Loader=yaml.SafeLoader)
     with open(file, "r") as stream:
         try:
             data = yaml.safe_load(stream)
@@ -125,19 +124,19 @@ def yaml_load(file: str) -> dict:
 # not optimal
 def classtype_representer(dumper, data):
     if data is int:
-        return dumper.represent_scalar(u'!int', '', style='')
+        return dumper.represent_scalar("!int", "", style="")
     elif data is float:
-        return dumper.represent_scalar(u'!float', u'', style='')
+        return dumper.represent_scalar("!float", "", style="")
         # return dumper.represent_scalar('tag:yaml.org,2002:str', u'!float', style='"')
         # return dumper.represent_str(u'!float')
     elif data is str:
-        return dumper.represent_scalar(u'!str', '', style='')
+        return dumper.represent_scalar("!str", "", style="")
         # return dumper.represent_str(u'!str')
-    return dumper.represent_str('!unknown')
+    return dumper.represent_str("!unknown")
 
 
 def none_representer(dumper, data):
-    return dumper.represent_scalar(u'!None', '', style='')
+    return dumper.represent_scalar("!None", "", style="")
 
 
 def yaml_save(data: dict, file: str) -> None:
@@ -153,8 +152,10 @@ def yaml_save(data: dict, file: str) -> None:
     # yaml.dump(int)
     file_name, dir_name, file = norm_file_and_path(file)
     make_dir(dir_name)
-    with open(file, 'w') as outfile:
-        yaml.dump(data, outfile, sort_keys=False, width=float("inf"), indent=4, Dumper=Dumper)
+    with open(file, "w") as outfile:
+        yaml.dump(
+            data, outfile, sort_keys=False, width=float("inf"), indent=4, Dumper=Dumper
+        )
 
 
 def load_PyLS3_Conf(args):
@@ -178,14 +179,14 @@ def csv_save(device_name, data) -> str:
     :return:
     """
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    dir_name = os.path.join(script_dir, PyLS3_Conf['Path']['Data'])
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    dir_name = os.path.join(script_dir, PyLS3_Conf["Path"]["Data"])
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_name = f"{timestamp}_{device_name}.csv"
     file = os.path.join(dir_name, file_name)
     # file_name, dir_name, file = norm_file_and_path(file)
     make_dir(dir_name)
 
-    with open(file, 'w') as outfile:
+    with open(file, "w") as outfile:
         for line in data:
             outfile.write(line + "\n")
         outfile.close()
@@ -207,7 +208,7 @@ def csv_save_file(data: Any, file: str, Override: bool = "True"):
         return
 
     make_dir(dir_name)
-    with open(file, 'w') as outfile:
+    with open(file, "w") as outfile:
         for line in data:
             outfile.write(line + "\n")
         outfile.close()
@@ -219,26 +220,28 @@ def hex_to_string(hex) -> str:
     :param hex: hex string
     :return: utf-8 string
     """
-    if hex[:2] == '0x':
+    if hex[:2] == "0x":
         hex = hex[2:]
-    string_value = bytes.fromhex(hex).decode('utf-8')
+    string_value = bytes.fromhex(hex).decode("utf-8")
     return string_value
 
 
 def find_nearest_lower(value_list, value):
     candidates = [item for item in value_list if item < value]
-    if not candidates: return None
+    if not candidates:
+        return None
     return max(candidates)
 
 
 def find_nearest_lowerequal(value_list, value):
     candidates = [item for item in value_list if item <= value]
-    if not candidates: return None
+    if not candidates:
+        return None
     return max(candidates)
 
 
-nextHighest = lambda seq, x: min([(i-x, i) for i in seq if x <= i] or [(0, None)])[1]
-nextLowest  = lambda seq, x: min([(x-i, i) for i in seq if x >= i] or [(0, None)])[1]
+nextHighest = lambda seq, x: min([(i - x, i) for i in seq if x <= i] or [(0, None)])[1]
+nextLowest = lambda seq, x: min([(x - i, i) for i in seq if x >= i] or [(0, None)])[1]
 
 
 def split(string):
@@ -248,20 +251,20 @@ def split(string):
 
 
 def string_to_dict(keys, value=None):
-    key = keys.split(':')
+    key = keys.split(":")
     if not value:
         value = key.pop()
         # convert strings
         if re.search("^[0-9]+$", value):
-            value = re.sub('\"\'', '', value)
+            value = re.sub("\"'", "", value)
         elif re.search("^[0-9.]+$", value):
             value = float(value)
-        elif re.search("^\[.*]$", value):
+        elif re.search(r"^\[.*]$", value):
             value = ast.literal_eval(value)
     if len(key) == 1:
         return {key[0]: value}
     else:
-        return string_to_dict(':'.join(key[:-1]), {key[-1]: value})
+        return string_to_dict(":".join(key[:-1]), {key[-1]: value})
 
 
 def deep_merge(a, b):
@@ -287,10 +290,7 @@ def deep_merge(a, b):
 
         # Build output dictionary, merging recursively values with common keys,
         # where `None` is used to mean the absence of a value.
-        return {
-            key: deep_merge(a.get(key), b.get(key))
-            for key in keys
-        }
+        return {key: deep_merge(a.get(key), b.get(key)) for key in keys}
 
 
 def gen_args_dict(conf_string_list):
@@ -308,12 +308,12 @@ def LS3crc(command: str) -> str:
     :return: LS3 CRC
     """
     crc = 0
-    command = command.replace(" ", "")          # Remove space
+    command = command.replace(" ", "")  # Remove space
     n = 2
     # for i in command.split():
     for i in range(0, len(command), n):
-        v = command[i:i+n]
-        crc += int(f'0x{v}', 16)
+        v = command[i : i + n]
+        crc += int(f"0x{v}", 16)
     h = hex(crc)
     h = h[2:]
     return str(h)
@@ -330,7 +330,7 @@ def LS3command_crc(command: str):
     :return: LS3 command with crc
     """
     crc = LS3crc(command)
-    return f'{command} {crc}'.upper()
+    return f"{command} {crc}".upper()
 
 
 def LS3xyget(value):
@@ -339,7 +339,7 @@ def LS3xyget(value):
     :param value:
     :return:
     """
-    value = f'{value:02d}'
+    value = f"{value:02d}"
     return split(value)
 
 
@@ -354,12 +354,16 @@ def LS3ReadLogxy():
         command_without_crc = f"52 3{x} 3{y} 0D 0A"
         command_with_crc = LS3command_crc(command_without_crc)
         # print(f"ReadLog{i + 1} = {command_with_crc}")
-        PyLS3_Conf['Commands'][f"ReadLog{i + 1}"] = dict()
-        PyLS3_Conf['Commands'][f"ReadLog{i + 1}"]['Hex_Code'] = command_with_crc
-        PyLS3_Conf['Commands'][f"ReadLog{i + 1}"]['Description'] = f"Read the {i}th log command"
-        PyLS3_Conf['Commands'][f"ReadLog{i + 1}"]['SupportedProtocol'] = dict()
-        PyLS3_Conf['Commands'][f"ReadLog{i + 1}"]['SupportedProtocol']['Bluetooth'] = False
-        PyLS3_Conf['Commands'][f"ReadLog{i + 1}"]['SupportedProtocol']['USB'] = True
+        PyLS3_Conf["Commands"][f"ReadLog{i + 1}"] = dict()
+        PyLS3_Conf["Commands"][f"ReadLog{i + 1}"]["Hex_Code"] = command_with_crc
+        PyLS3_Conf["Commands"][f"ReadLog{i + 1}"][
+            "Description"
+        ] = f"Read the {i}th log command"
+        PyLS3_Conf["Commands"][f"ReadLog{i + 1}"]["SupportedProtocol"] = dict()
+        PyLS3_Conf["Commands"][f"ReadLog{i + 1}"]["SupportedProtocol"][
+            "Bluetooth"
+        ] = False
+        PyLS3_Conf["Commands"][f"ReadLog{i + 1}"]["SupportedProtocol"]["USB"] = True
 
 
 async def run_sequence(*functions: Awaitable[Any]) -> None:
@@ -427,55 +431,66 @@ class Connection(ABC):
         pass
 
     async def cmd_send(self, command: str):
-        connectiontype = PyLS3_Conf['UseDevices'][self.device_name]['ConnectionType']
+        connectiontype = PyLS3_Conf["UseDevices"][self.device_name]["ConnectionType"]
         while True:
             # Wait cmd
-            if re.search('Wait([0-9]+)', command):
-                wait_time = int(re.search('Wait([0-9]+)', command).group(1))
+            if re.search("Wait([0-9]+)", command):
+                wait_time = int(re.search("Wait([0-9]+)", command).group(1))
                 logger.info(f"{self.device_name}: Wait {wait_time}s start")
                 await asyncio.sleep(wait_time)
                 logger.info(f"{self.device_name}: Wait {wait_time} finished")
                 break
 
             # RawCMD
-            elif re.search('RawCMD_([^_]+)_([TF])', command):
-                match = re.search('RawCMD_([^_]+)_([TF])', command)
+            elif re.search("RawCMD_([^_]+)_([TF])", command):
+                match = re.search("RawCMD_([^_]+)_([TF])", command)
                 hex_code = match.group(1)
                 if match.group(2).upper() == "T":
                     hex_code = LS3command_crc(hex_code)
                 bytes_to_send = bytes.fromhex(hex_code)
-                logger.info(f"{self.device_name}: Sending command RawCMD '{hex_code}' '{bytes_to_send}'")
+                logger.info(
+                    f"{self.device_name}: Sending command RawCMD '{hex_code}' '{bytes_to_send}'"
+                )
                 await self.data_send(bytes_to_send)
                 break
 
             try:
-                PyLS3_Conf['Commands'][command]
+                PyLS3_Conf["Commands"][command]
             except KeyError:
                 logger.error(f"{self.device_name}: Command '{command}' not defined!")
                 break
 
-            if not PyLS3_Conf['Commands'][command]['SupportedProtocol'][connectiontype]:
-                logger.warning(f"{self.device_name}: Command '{command}' not Supported via {connectiontype}")
+            if not PyLS3_Conf["Commands"][command]["SupportedProtocol"][connectiontype]:
+                logger.warning(
+                    f"{self.device_name}: Command '{command}' not Supported via {connectiontype}"
+                )
                 break
 
-            if command == 'ForceClose':
-                await self.cmd_send('StopCaptureNow')
-                await self.cmd_send('DeactivateLogging')
+            if command == "ForceClose":
+                await self.cmd_send("StopCaptureNow")
+                await self.cmd_send("DeactivateLogging")
                 await self.cleanup()
                 self.device_force_close = True
                 break
 
-            elif command == 'SaveOnboardLogging':
-                await self.cmd_send('DeactivateLogging')
+            elif command == "SaveOnboardLogging":
+                await self.cmd_send("DeactivateLogging")
                 self.rx_data_onboardlogging = True
                 await asyncio.sleep(0.5)
-                stop_saveonboardlogging = False         # True if OnboardLogging Data has no Data
+                stop_saveonboardlogging = (
+                    False  # True if OnboardLogging Data has no Data
+                )
 
                 # set Version specific values
-                ls3os_versionspecific = find_nearest_lowerequal(PyLS3_Conf['LS3OS']['VersionSpecific'], PyLS3_Conf['Device'][self.device_name]['Version'])
-                onboardlogging_row_index_list = PyLS3_Conf['LS3OS']['VersionSpecific'][ls3os_versionspecific]['OnboardLogging_row_index_list']
-                csv_date_index = onboardlogging_row_index_list.index('Date') + 1
-                csv_time_index = onboardlogging_row_index_list.index('Time') + 1
+                ls3os_versionspecific = find_nearest_lowerequal(
+                    PyLS3_Conf["LS3OS"]["VersionSpecific"],
+                    PyLS3_Conf["Device"][self.device_name]["Version"],
+                )
+                onboardlogging_row_index_list = PyLS3_Conf["LS3OS"]["VersionSpecific"][
+                    ls3os_versionspecific
+                ]["OnboardLogging_row_index_list"]
+                csv_date_index = onboardlogging_row_index_list.index("Date") + 1
+                csv_time_index = onboardlogging_row_index_list.index("Time") + 1
                 min_index = max(csv_date_index, csv_time_index) + 1
 
                 for i in range(1, 101):
@@ -484,39 +499,74 @@ class Connection(ABC):
                     await self.cmd_send(f"ReadLog{i}")
 
                     while True:
-                        rx_data_list = self.rx_dataq.decode("ASCII").split('\r\n')
-                        if rx_data_list.__len__() >= 2 and rx_data_list[-2] == 'End':
+                        rx_data_list = self.rx_dataq.decode("ASCII").split("\r\n")
+                        if rx_data_list.__len__() >= 2 and rx_data_list[-2] == "End":
                             if rx_data_list.__len__() >= min_index:
                                 # save csv
                                 csv_date = rx_data_list[csv_date_index]
                                 try:
-                                    csv_date_obj = datetime.strptime(csv_date, PyLS3_Conf['OnboardLogging']['CSVDateFormatFromLS3'])
+                                    csv_date_obj = datetime.strptime(
+                                        csv_date,
+                                        PyLS3_Conf["OnboardLogging"][
+                                            "CSVDateFormatFromLS3"
+                                        ],
+                                    )
                                 except Exception as e:
-                                    logger.error(f"Wrong Date-Format in OnboardLogging Data. Check version settings. Expection: {e} Using 1.1.1970")
+                                    logger.error(
+                                        f"Wrong Date-Format in OnboardLogging Data. Check version settings. Expection: {e} Using 1.1.1970"
+                                    )
                                     logger.debug(f"{self.rx_dataq}")  # Todo to remove
                                     csv_date_obj = datetime.fromtimestamp(0)
-                                csv_date_str = csv_date_obj.strftime(PyLS3_Conf['OnboardLogging']['CSVDateFormatSave'])
+                                csv_date_str = csv_date_obj.strftime(
+                                    PyLS3_Conf["OnboardLogging"]["CSVDateFormatSave"]
+                                )
 
                                 csv_time = rx_data_list[csv_time_index]
                                 try:
-                                    csv_time_obj = datetime.strptime(csv_time, PyLS3_Conf['OnboardLogging']['CSVTimeFormatFromLS3'])
+                                    csv_time_obj = datetime.strptime(
+                                        csv_time,
+                                        PyLS3_Conf["OnboardLogging"][
+                                            "CSVTimeFormatFromLS3"
+                                        ],
+                                    )
                                 except Exception as e:
-                                    logger.error(f"Wrong Time-Format in OnboardLogging Data. Check version settings. Expection: {e}")
+                                    logger.error(
+                                        f"Wrong Time-Format in OnboardLogging Data. Check version settings. Expection: {e}"
+                                    )
                                     logger.debug(f"{self.rx_dataq}")  # Todo to remove
                                     csv_time_obj = datetime.fromtimestamp(i)
-                                csv_time_str = csv_time_obj.strftime(PyLS3_Conf['OnboardLogging']['CSVTimeFormatSave'])
+                                csv_time_str = csv_time_obj.strftime(
+                                    PyLS3_Conf["OnboardLogging"]["CSVTimeFormatSave"]
+                                )
 
                                 ls_folder = f"LS{''.join(PyLS3_Conf['Device'][self.device_name]['MAC'].split(':')[3:])}"
                                 csv_file = f"{PyLS3_Conf['Path']['OnboardLogging']}/{ls_folder}/{csv_date_str}/{csv_time_str}.CSV"
-                                logger.info(f"{self.device_name}: SaveOnboardLogging ReadLog{i} to file {csv_file}")
-                                csv_save_file(rx_data_list[1:-2], csv_file, PyLS3_Conf['OnboardLogging']['CSVOverride'])
-                                if PyLS3_Conf['OnboardLogging']['AutoGeneratePlot']:
-                                    coro = plot_csv(csv_file, csv_type='onboardlogging', show_plot=False, save_image=True, override_image=PyLS3_Conf['OnboardLogging']['CSVOverride'], row_index_list=onboardlogging_row_index_list)
+                                logger.info(
+                                    f"{self.device_name}: SaveOnboardLogging ReadLog{i} to file {csv_file}"
+                                )
+                                csv_save_file(
+                                    rx_data_list[1:-2],
+                                    csv_file,
+                                    PyLS3_Conf["OnboardLogging"]["CSVOverride"],
+                                )
+                                if PyLS3_Conf["OnboardLogging"]["AutoGeneratePlot"]:
+                                    coro = plot_csv(
+                                        csv_file,
+                                        csv_type="onboardlogging",
+                                        show_plot=False,
+                                        save_image=True,
+                                        override_image=PyLS3_Conf["OnboardLogging"][
+                                            "CSVOverride"
+                                        ],
+                                        row_index_list=onboardlogging_row_index_list,
+                                    )
                                     task = asyncio.create_task(coro)
                                     # await task
 
                             else:
-                                logger.info(f"{self.device_name}: SaveOnboardLogging ReadLog{i} is empty. Leaving SaveOnboardLogging")
+                                logger.info(
+                                    f"{self.device_name}: SaveOnboardLogging ReadLog{i} is empty. Leaving SaveOnboardLogging"
+                                )
                                 stop_saveonboardlogging = True
                             break
                         await asyncio.sleep(1)
@@ -525,10 +575,10 @@ class Connection(ABC):
                 self.rx_dataq = bytes()
                 self.capture_data = []
                 self.rx_data_onboardlogging = False
-                await self.cmd_send('ActivateLogging')
+                await self.cmd_send("ActivateLogging")
                 break
 
-            elif command == 'StartCapture':
+            elif command == "StartCapture":
                 logger.info(f"{self.device_name}: Capture starting (manual)")
                 self.capture_activated = True
                 self.capture_running = True
@@ -536,81 +586,81 @@ class Connection(ABC):
                 # self.capture_stop_trigger = False
                 break
 
-            elif command == 'StopCapture':
+            elif command == "StopCapture":
                 logger.info(f"{self.device_name}: Capture stopping (manual)")
                 self.capture_stop_trigger = True
                 break
 
-            elif command == 'StopCaptureNow':
+            elif command == "StopCaptureNow":
                 logger.info(f"{self.device_name}: Capture stopping (manual)")
                 self.capture_stop_trigger = True
                 self.capture_running = False
                 break
 
-            elif command == 'ActivateCapture':
+            elif command == "ActivateCapture":
                 logger.info(f"{self.device_name}: Capture activated (manual)")
                 self.capture_activated = True
                 break
 
-            elif command == 'DeactivateCapture':
+            elif command == "DeactivateCapture":
                 logger.info(f"{self.device_name}: Capture deactivated (manual)")
                 self.capture_activated = False
                 break
 
             logger.info(f"{self.device_name}: Sending command '{command}'")
-            bytes_to_send = bytes.fromhex(PyLS3_Conf['Commands'][command]['Hex_Code'])
+            bytes_to_send = bytes.fromhex(PyLS3_Conf["Commands"][command]["Hex_Code"])
             await self.data_send(bytes_to_send)
 
             last_rx_data_counter = self.rx_data_counter
             last_measure_mode_parsed = self.measure_mode_parsed
             await asyncio.sleep(2.0)
-            if command == 'ActivateLogging':
+            if command == "ActivateLogging":
                 if self.rx_data_counter == last_rx_data_counter:
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'DectivateLogging':
+            elif command == "DectivateLogging":
                 if self.rx_data_counter > last_rx_data_counter:
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'UnitSwitchTokN':
+            elif command == "UnitSwitchTokN":
                 if not self.unit_value_parsed == "kN":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'UnitSwitchTokgf':
+            elif command == "UnitSwitchTokgf":
                 if not self.unit_value_parsed == "kgf":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'UnitSwitchTolbf':
+            elif command == "UnitSwitchTolbf":
                 if not self.unit_value_parsed == "lbf":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'Speed10':
+            elif command == "Speed10":
                 if not self.speed_value_parsed == "10":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'Speed40':
+            elif command == "Speed40":
                 if not self.speed_value_parsed == "40":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'Speed640':
+            elif command == "Speed640":
                 if not self.speed_value_parsed == "640":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'Speed1280':
+            elif command == "Speed1280":
                 if not self.speed_value_parsed == "1280":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
 
-            elif command == 'ModeABS':
+            elif command == "ModeABS":
                 if not self.measure_mode_parsed == "ABS":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
 
-            elif command == 'ModeREL':
+            elif command == "ModeREL":
                 if not self.measure_mode_parsed == "REL":
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
-            elif command == 'ModeToggleABS_REL':
+            elif command == "ModeToggleABS_REL":
                 if self.measure_mode_parsed == last_measure_mode_parsed:
                     logger.info(f"{self.device_name}: Repeat {command}...")
                     continue
@@ -636,18 +686,18 @@ class Connection(ABC):
                 # One Log line has 20 Byte
                 if len(self.rx_dataq) >= 20:
                     # control_index must be 18
-                    control_index = self.rx_dataq.find(b'\r')
+                    control_index = self.rx_dataq.find(b"\r")
                     if control_index == -1:
                         # corrupt data
                         self.rx_dataq = bytes()
                         break
                     elif control_index < 19:
                         # Correct data
-                        self.rx_dataq = self.rx_dataq[control_index + 1:]
+                        self.rx_dataq = self.rx_dataq[control_index + 1 :]
                         continue
                     elif control_index > 19:
                         # Correct data
-                        self.rx_dataq = self.rx_dataq[control_index - 19:]
+                        self.rx_dataq = self.rx_dataq[control_index - 19 :]
                         continue
                     else:
                         # Correct control_index
@@ -663,41 +713,67 @@ class Connection(ABC):
                         self.speed_value = data.decode("ASCII")[16]
                         # self.check_value         = data.decode("ASCII")[17:19]
                         try:
-                            self.working_mode_parsed = PyLS3_Conf['MessageCode']['WorkingMode'][self.working_mode]
-                            self.measure_mode_parsed = PyLS3_Conf['MessageCode']['MeasureMode'][self.measure_mode]
-                            self.unit_value_parsed = PyLS3_Conf['MessageCode']['UnitValue'][self.unit_value]
-                            self.speed_value_parsed = PyLS3_Conf['MessageCode']['SpeedValue'][self.speed_value]
+                            self.working_mode_parsed = PyLS3_Conf["MessageCode"][
+                                "WorkingMode"
+                            ][self.working_mode]
+                            self.measure_mode_parsed = PyLS3_Conf["MessageCode"][
+                                "MeasureMode"
+                            ][self.measure_mode]
+                            self.unit_value_parsed = PyLS3_Conf["MessageCode"][
+                                "UnitValue"
+                            ][self.unit_value]
+                            self.speed_value_parsed = PyLS3_Conf["MessageCode"][
+                                "SpeedValue"
+                            ][self.speed_value]
                         except Exception as e:
-                            logger.warning(f"Exception {e}\n Data: {data} \n Dataq:{self.rx_dataq}\n----------------------\n")
+                            logger.warning(
+                                f"Exception {e}\n Data: {data} \n Dataq:{self.rx_dataq}\n----------------------\n"
+                            )
 
                         cvs_line = f"{self.device_name}, {present_time}, {rx_timestamp}, {rx_delays}, {self.measured_value}, {self.unit_value_parsed}, {self.reference_zero}, {self.measure_mode_parsed}, {self.speed_value_parsed}Hz, {self.electric_quantity}, {self.working_mode_parsed}"
-                        rx_delays = 0  # in case there are multiple entries in the rx_dataq
+                        rx_delays = (
+                            0  # in case there are multiple entries in the rx_dataq
+                        )
 
                         # Capture?
                         if not self.capture_activated:
                             pass
                         elif not self.capture_running and not self.capture_stop_trigger:
                             # Check StartTrigger
-                            if float(self.measured_value) >= float(PyLS3_Conf['Capture']['StartTrigger']):
+                            if float(self.measured_value) >= float(
+                                PyLS3_Conf["Capture"]["StartTrigger"]
+                            ):
                                 self.capture_running = True
                                 logger.info(f"{self.device_name}: Capture starting")
                                 self.capture_starttime = datetime.now()
                                 self.capture_data.append(cvs_line)  # save to log
                             else:
-                                self.precapture_data.append(cvs_line)  # save to precapture
+                                self.precapture_data.append(
+                                    cvs_line
+                                )  # save to precapture
                         elif self.capture_running:
                             self.capture_data.append(cvs_line)  # save to log
                             # Check MaxCaptureTime_s
-                            if present_time - self.capture_starttime >= timedelta(seconds=PyLS3_Conf['Capture']['MaxCaptureTime_s']):
+                            if present_time - self.capture_starttime >= timedelta(
+                                seconds=PyLS3_Conf["Capture"]["MaxCaptureTime_s"]
+                            ):
                                 self.capture_stop_trigger = True
                                 self.capture_running = False
                                 # print(f"{datetime.now().isoformat()} {self.device_name}: Capture stopping (MaxCaptureTime_s exceeded)")
-                                logger.info(f"{self.device_name}: Capture stopping (MaxCaptureTime_s exceeded)")
-                            elif self.capture_stop_trigger or float(self.measured_value) <= float(PyLS3_Conf['Capture']['StopTrigger']):
+                                logger.info(
+                                    f"{self.device_name}: Capture stopping (MaxCaptureTime_s exceeded)"
+                                )
+                            elif self.capture_stop_trigger or float(
+                                self.measured_value
+                            ) <= float(PyLS3_Conf["Capture"]["StopTrigger"]):
                                 if not self.capture_stop_trigger:
-                                    logger.info(f"{self.device_name}: Capture Stop Trigger set ")
+                                    logger.info(
+                                        f"{self.device_name}: Capture Stop Trigger set "
+                                    )
                                     self.capture_stop_trigger = True
-                                if present_time - self.capture_starttime >= timedelta(seconds=PyLS3_Conf['Capture']['MinCaptureTime_s']):
+                                if present_time - self.capture_starttime >= timedelta(
+                                    seconds=PyLS3_Conf["Capture"]["MinCaptureTime_s"]
+                                ):
                                     self.capture_running = False
                                     logger.info(f"{self.device_name}: Capture stopping")
                         else:
@@ -706,8 +782,13 @@ class Connection(ABC):
                             logger.info(f"{self.device_name}: Capture saving Data")
                             save_data = list(self.precapture_data) + self.capture_data
                             csv_file = csv_save(self.device_name, save_data)
-                            if PyLS3_Conf['Capture']['AutoGeneratePlot']:
-                                coro = plot_csv(csv_file, csv_type='pyls3', show_plot=False, save_image=True)
+                            if PyLS3_Conf["Capture"]["AutoGeneratePlot"]:
+                                coro = plot_csv(
+                                    csv_file,
+                                    csv_type="pyls3",
+                                    show_plot=False,
+                                    save_image=True,
+                                )
                                 task = asyncio.create_task(coro)
                                 # await task
 
@@ -715,10 +796,14 @@ class Connection(ABC):
                             self.precapture_data.clear()
                             self.capture_save_ongoing = False
                             self.capture_stop_trigger = False
-                            logger.info(f"{self.device_name}: Capture Stop Trigger unset")
-                            logger.info(f"{self.device_name}: Ready (Capture activated)")
+                            logger.info(
+                                f"{self.device_name}: Capture Stop Trigger unset"
+                            )
+                            logger.info(
+                                f"{self.device_name}: Ready (Capture activated)"
+                            )
 
-                            if PyLS3_Conf['Capture']['CaptureMode'] == "single":
+                            if PyLS3_Conf["Capture"]["CaptureMode"] == "single":
                                 logger.info(f"{self.device_name}: Capture deactivated")
                                 self.capture_activated = False
                 else:
@@ -819,7 +904,9 @@ class Connection(ABC):
             # self.rx_dataq = self.rx_dataq[full_data_entries:]           # remove processed data from queue
 
     def precapture_queue_initilize(self):
-        maxlentries = int(self.speed_value_parsed) * PyLS3_Conf['Capture']['PreCaptureTime_s']
+        maxlentries = (
+            int(self.speed_value_parsed) * PyLS3_Conf["Capture"]["PreCaptureTime_s"]
+        )
         self.precapture_data = deque([], maxlen=maxlentries)
 
     def precapture_queue_clear(self):
@@ -840,7 +927,7 @@ class SerialConnection(asyncio.Protocol, Connection):
         # Connection.devices_registered.append(self.device_name)
         logger.debug(f"Serial: Serial port opened {transport}")
         # input_str = '41 0D 0A 58'  # start logging
-        input_str = '45 0D 0A 5C'       # stop  logging
+        input_str = "45 0D 0A 5C"  # stop  logging
         bytes_to_send = bytes.fromhex(input_str)
         transport.serial.rts = False  # You can manipulate Serial object via transport
         transport.write(bytes_to_send)  # Write serial data via transport
@@ -860,12 +947,12 @@ class SerialConnection(asyncio.Protocol, Connection):
         self.transport.write(data)  # Write serial data via transport
 
     def pause_writing(self):
-        logger.debug('pause writing')
+        logger.debug("pause writing")
         logger.debug(self.transport.get_write_buffer_size())
 
     def resume_writing(self):
         logger.debug(self.transport.get_write_buffer_size())
-        logger.debug('resume writing')
+        logger.debug("resume writing")
 
     async def cleanup(self):
         # await self.cmd_send('DeactivateLogging')
@@ -885,15 +972,16 @@ class BluetoothConnection(Connection):
     read_characteristic – the characteristic on the remote device containing data we are interested in.
     write_characteristic – the characteristic on the remote device which we can write data.
     """
+
     client: BleakClient = None
 
     def __init__(
-            self,
-            # loop: asyncio.AbstractEventLoop,
-            device_name: str,
-            device_address: str,
-            read_characteristic: str,
-            write_characteristic: str,
+        self,
+        # loop: asyncio.AbstractEventLoop,
+        device_name: str,
+        device_address: str,
+        read_characteristic: str,
+        write_characteristic: str,
     ):
         # self.loop = loop
         self.device_name = device_name
@@ -918,15 +1006,21 @@ class BluetoothConnection(Connection):
 
     async def device_find(self):
         logger.info(f"{self.device_name}: Searching device {self.device_address}")
-        device = await BleakScanner.find_device_by_address(self.device_address, timeout=20.0)
+        device = await BleakScanner.find_device_by_address(
+            self.device_address, timeout=20.0
+        )
         if not device:
-            logger.info(f"{self.device_name}: A device with address {self.device_address} could not be found.")
+            logger.info(
+                f"{self.device_name}: A device with address {self.device_address} could not be found."
+            )
         else:
-            logger.info(f"{self.device_name}: Connecting to device ({self.device_address})")
+            logger.info(
+                f"{self.device_name}: Connecting to device ({self.device_address})"
+            )
             self.client = BleakClient(device)
 
     async def device_configure(self):
-        for c in PyLS3_Conf['UseDevices'][self.device_name]['InitialCommands']:
+        for c in PyLS3_Conf["UseDevices"][self.device_name]["InitialCommands"]:
             if not self.device_force_close:
                 logger.info(f"{self.device_name}: Configure sending command '{c}'")
                 await self.cmd_send(c)
@@ -944,21 +1038,26 @@ class BluetoothConnection(Connection):
             await self.client.connect()
             self.connected = self.client.is_connected
             if self.connected:
-                logger.info(f"{self.device_name}: Connected to device ({self.device_address})")
+                logger.info(
+                    f"{self.device_name}: Connected to device ({self.device_address})"
+                )
                 Connection.devices_registered.append(self.device_name)
                 Connection.devices_active += 1
                 self.client.set_disconnected_callback(self.connection_lost)
                 await self.client.start_notify(
-                    self.read_characteristic, self.data_received,
+                    self.read_characteristic,
+                    self.data_received,
                 )
-                await self.cmd_send('ActivateLogging')
+                await self.cmd_send("ActivateLogging")
                 await self.device_configure()
                 while True:
                     if not self.connected:
                         break
                     await asyncio.sleep(5.0)
             else:
-                logger.warning(f"Failed to connect to {self.device_name} ({self.device_address})")
+                logger.warning(
+                    f"Failed to connect to {self.device_name} ({self.device_address})"
+                )
         except Exception as e:
             logger.error(f"Exception: {self.device_name} Bl connect: {e}")
 
@@ -987,7 +1086,7 @@ class BluetoothConnection(Connection):
                 Connection.device_object_list.remove(self)
             # self.client = None
 
-    '''
+    """
     async def select_device(self):
         logger.info("Bluetooth LE hardware warming up...")
         await asyncio.sleep(2.0)  # Wait for BLE to initialize.
@@ -1013,14 +1112,14 @@ class BluetoothConnection(Connection):
         logger.info(f"Connecting to {devices[response].name}")
         self.connected_device = devices[response]
         self.client = BleakClient(devices[response].address, loop=self.loop)
-    '''
+    """
 
 
 class SerialConnectionManager:
     def __init__(
-            self,
-            loop,
-            device_name: str,
+        self,
+        loop,
+        device_name: str,
     ):
         self.loop = loop
         self.device_name = device_name
@@ -1063,31 +1162,48 @@ class SerialConnectionManager:
             await asyncio.sleep(5)
 
     async def device_find(self):
-        if PyLS3_Conf['UseDevices'][self.device_name]['ConnectionType'] == 'Bluetooth':
+        if PyLS3_Conf["UseDevices"][self.device_name]["ConnectionType"] == "Bluetooth":
             pass
-        elif PyLS3_Conf['UseDevices'][self.device_name]['ConnectionType'] == 'USB':
-            com_ports = list(comport.device for comport in serial.tools.list_ports.comports())
-            if PyLS3_Conf['Device'][self.device_name]['USB'] in com_ports:
+        elif PyLS3_Conf["UseDevices"][self.device_name]["ConnectionType"] == "USB":
+            com_ports = list(
+                comport.device for comport in serial.tools.list_ports.comports()
+            )
+            if PyLS3_Conf["Device"][self.device_name]["USB"] in com_ports:
                 self.device_found = True
-                logger.debug(f"{self.device_name}: Serial Port '{PyLS3_Conf['Device'][self.device_name]['USB']}' found in Serial-Port List '{com_ports}'")
+                logger.debug(
+                    f"{self.device_name}: Serial Port '{PyLS3_Conf['Device'][self.device_name]['USB']}' found in Serial-Port List '{com_ports}'"
+                )
             else:
                 self.device_found = False
-                logger.info(f"{self.device_name}: Serial Port '{PyLS3_Conf['Device'][self.device_name]['USB']}' not found in Serial-Port List '{com_ports}'")
+                logger.info(
+                    f"{self.device_name}: Serial Port '{PyLS3_Conf['Device'][self.device_name]['USB']}' not found in Serial-Port List '{com_ports}'"
+                )
 
     async def device_create_client(self):
         if self.device_name in Connection.devices_registered:
             Connection.devices_registered.remove(self.device_name)
         try:
-            usb_speed = PyLS3_Conf['Device'][self.device_name]['USB_Speed']
+            usb_speed = PyLS3_Conf["Device"][self.device_name]["USB_Speed"]
         except KeyError:
             usb_speed = 230400
 
         try:
-            coro = serial_asyncio.create_serial_connection(self.loop, SerialConnection, PyLS3_Conf['Device'][self.device_name]['USB'], usb_speed, bytesize=8, parity='N', stopbits=1, timeout=None, xonxoff=0, rtscts=0)
+            coro = serial_asyncio.create_serial_connection(
+                self.loop,
+                SerialConnection,
+                PyLS3_Conf["Device"][self.device_name]["USB"],
+                usb_speed,
+                bytesize=8,
+                parity="N",
+                stopbits=1,
+                timeout=None,
+                xonxoff=0,
+                rtscts=0,
+            )
             task = asyncio.create_task(coro)
             transport, protocol = await task
             self.device_object = protocol
-            self.device_client = 'DummySerial'
+            self.device_client = "DummySerial"
             self.device_object.device_name = self.device_name
             Connection.devices_registered.append(self.device_name)
         except Exception as e:
@@ -1107,11 +1223,11 @@ class SerialConnectionManager:
         pass
 
     async def device_activate_reading(self):
-        await self.device_object.cmd_send('ActivateLogging')
+        await self.device_object.cmd_send("ActivateLogging")
         self.device_reading_active = True
 
     async def device_configure(self):
-        for c in PyLS3_Conf['UseDevices'][self.device_name]['InitialCommands']:
+        for c in PyLS3_Conf["UseDevices"][self.device_name]["InitialCommands"]:
             if not self.device_object.device_force_close:
                 logger.info(f"{self.device_name}: Configure sending command '{c}'")
                 await self.device_object.cmd_send(c)
@@ -1136,23 +1252,34 @@ class SerialConnectionManager:
 
 async def user_console():
     logger.info(f"User-Console: started")
-    logger.info(f"User-Console: the console is only displayed again after enter has been pressed (this may take a few seconds)!")
+    logger.info(
+        f"User-Console: the console is only displayed again after enter has been pressed (this may take a few seconds)!"
+    )
     run_user_console = True
     while run_user_console:
-        await aprint(f"User-Console: Currently registered devices: {Connection.devices_registered}")
-        await aprint("User-Console: Please enter: 'q | quit' 'l | list_cmd' \"send <command> [<device>]\" ")
+        await aprint(
+            f"User-Console: Currently registered devices: {Connection.devices_registered}"
+        )
+        await aprint(
+            "User-Console: Please enter: 'q | quit' 'l | list_cmd' \"send <command> [<device>]\" "
+        )
         input_str = await ainput("Please enter value: ")
 
-        if input_str in ('quit', 'q',):
+        if input_str in (
+            "quit",
+            "q",
+        ):
             device_object_list = Connection.device_object_list.copy()
             for c in device_object_list:
-                await c.cmd_send('ForceClose')
+                await c.cmd_send("ForceClose")
                 # await asyncio.wait_for(c.cmd_send('ForceClose'), timeout=1.0)
                 run_user_console = False
-        elif input_str in ('l', 'list_cmd'):
-            for c in PyLS3_Conf['Commands']:
+        elif input_str in ("l", "list_cmd"):
+            for c in PyLS3_Conf["Commands"]:
                 print(f"{c}: {PyLS3_Conf['Commands'][c]}")
-        elif (input_str.split().__len__() == 2 or input_str.split().__len__() == 3) and input_str.split()[0] == 'send':
+        elif (
+            input_str.split().__len__() == 2 or input_str.split().__len__() == 3
+        ) and input_str.split()[0] == "send":
             cmd = input_str.split()[1]
             for c in Connection.device_object_list:
                 if input_str.split().__len__() == 3:
@@ -1172,15 +1299,20 @@ async def main():
 
     # start user_console
     if not args.no_user_console:
-        task['con'] = asyncio.create_task(user_console())
+        task["con"] = asyncio.create_task(user_console())
 
     # Start connection to all Devices
     manager = dict()
     # for num, d in enumerate(PyLS3_Conf['UseDevices']):
-    for d in PyLS3_Conf['UseDevices']:
-        if PyLS3_Conf['UseDevices'][d]['ConnectionType'] == 'Bluetooth':
-            manager[d] = BluetoothConnection(d, PyLS3_Conf['Device'][d]['MAC'], PyLS3_Conf['Bluetooth']['UART_TX_CHAR_UUID'], PyLS3_Conf['Bluetooth']['UART_RX_CHAR_UUID'])
-        elif PyLS3_Conf['UseDevices'][d]['ConnectionType'] == 'USB':
+    for d in PyLS3_Conf["UseDevices"]:
+        if PyLS3_Conf["UseDevices"][d]["ConnectionType"] == "Bluetooth":
+            manager[d] = BluetoothConnection(
+                d,
+                PyLS3_Conf["Device"][d]["MAC"],
+                PyLS3_Conf["Bluetooth"]["UART_TX_CHAR_UUID"],
+                PyLS3_Conf["Bluetooth"]["UART_RX_CHAR_UUID"],
+            )
+        elif PyLS3_Conf["UseDevices"][d]["ConnectionType"] == "USB":
             manager[d] = SerialConnectionManager(loop=loop, device_name=d)
         else:
             continue
@@ -1193,31 +1325,63 @@ async def main():
 if __name__ == "__main__":
     # Parse CLI args
     parser = argparse.ArgumentParser(
-        description='PyLS3 - This Python script connects to Linescale3 via Bluetooth or Serial (USB UART).',
+        description="PyLS3 - This Python script connects to Linescale3 via Bluetooth or Serial (USB UART).",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-        epilog="Have fun ;)")
+        epilog="Have fun ;)",
+    )
     #    exit_on_error=False)
-    parser.add_argument('-ca', '--appcfg', default='PyLS3_AppCfg.yml', help='PyLS3 App configuration File')
-    parser.add_argument('-cu', '--usercfg', default='PyLS3_UserCfg.yml', help='PyLS3 User configuration File (overrides PyLS3 App configurations and args override both)')
-    parser.add_argument('-nsc', '--not_save_cfg', default=False, action="store_true", help='Do not save a Backup of PyLS3_AppCfg and PyLS3_UserCfg.yml at startup')
-    parser.add_argument("-c", '--conf', default=None,
-                        # type=lambda kv: kv.split(","),
-                        action='append',
-                        help='''could be applied multiple times: 
+    parser.add_argument(
+        "-ca",
+        "--appcfg",
+        default="PyLS3_AppCfg.yml",
+        help="PyLS3 App configuration File",
+    )
+    parser.add_argument(
+        "-cu",
+        "--usercfg",
+        default="PyLS3_UserCfg.yml",
+        help="PyLS3 User configuration File (overrides PyLS3 App configurations and args override both)",
+    )
+    parser.add_argument(
+        "-nsc",
+        "--not_save_cfg",
+        default=False,
+        action="store_true",
+        help="Do not save a Backup of PyLS3_AppCfg and PyLS3_UserCfg.yml at startup",
+    )
+    parser.add_argument(
+        "-c",
+        "--conf",
+        default=None,
+        # type=lambda kv: kv.split(","),
+        action="append",
+        help="""could be applied multiple times: 
                              e.g. -c AppSettings: UseDevices:LS3_1:InitialCommands:["\'Speed40\', \'ModeREL\'"]\
                                   -c AppSettings: UseDevices:LS3_1:ConnectionType:Bluetooth
-                             '''
-                        )
-    parser.add_argument('-nuc', '--no_user_console', default=False, action="store_true", help='Do not start user-console')
-    parser.add_argument('-nc', '--no_color', default=False, action="store_true", help='Logging without color (e.g. for windows cmd)')
+                             """,
+    )
+    parser.add_argument(
+        "-nuc",
+        "--no_user_console",
+        default=False,
+        action="store_true",
+        help="Do not start user-console",
+    )
+    parser.add_argument(
+        "-nc",
+        "--no_color",
+        default=False,
+        action="store_true",
+        help="Logging without color (e.g. for windows cmd)",
+    )
     args = parser.parse_args()
 
     # Supress warnings
-    warnings.filterwarnings("ignore", 'This pattern has match groups')
+    warnings.filterwarnings("ignore", "This pattern has match groups")
 
     # Clear screen on Windows (workaround, so colors are working in cmd)
-    if platform.system() == 'Windows':
-        os.system('cls')
+    if platform.system() == "Windows":
+        os.system("cls")
 
     # create logger with 'spam_application'
     logger = logging.getLogger("PyLS3")
@@ -1250,10 +1414,16 @@ if __name__ == "__main__":
         del args_dict
     # LS3ReadLogxy()  # Generate the log-read commands are included in AppCfg
     if not args.not_save_cfg:
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        yaml_save(PyLS3_AppCfg, f"{PyLS3_Conf['Path']['Backup']}/{timestamp}_{args.appcfg}")
-        yaml_save(PyLS3_UserCfg, f"{PyLS3_Conf['Path']['Backup']}/{timestamp}_{args.usercfg}")
-        yaml_save(PyLS3_Conf, f"{PyLS3_Conf['Path']['Backup']}/{timestamp}_PyLS3_Conf.yml")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        yaml_save(
+            PyLS3_AppCfg, f"{PyLS3_Conf['Path']['Backup']}/{timestamp}_{args.appcfg}"
+        )
+        yaml_save(
+            PyLS3_UserCfg, f"{PyLS3_Conf['Path']['Backup']}/{timestamp}_{args.usercfg}"
+        )
+        yaml_save(
+            PyLS3_Conf, f"{PyLS3_Conf['Path']['Backup']}/{timestamp}_PyLS3_Conf.yml"
+        )
     del PyLS3_AppCfg
     del PyLS3_UserCfg
     # run main
